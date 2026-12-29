@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07152f">
+<title>Challenge 2027</title>
+<style>
+:root{--navy:#07152f;--blue:#102b59;--gold:#ffc84d;--gold2:#ff9e1b;--green:#57e77c;--muted:#a9bad8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:14px 12px 30px;background:radial-gradient(ellipse at 50% 24%,#153d7b 0,#081a3a 42%,#030b1d 100%);color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,560px);margin:auto}.top{text-align:center;padding:8px 0 12px}.top h1{margin:0;font-size:clamp(31px,8vw,48px);font-weight:1000;font-style:italic;letter-spacing:-1.5px;color:#ffd66b;text-shadow:0 3px 0 #9c4e00,0 6px 16px #000,0 0 22px #ffae24}
+.panel{border:1.5px solid #e8ad35;border-radius:22px;background:linear-gradient(145deg,#10264dE8,#07152ff2);box-shadow:0 12px 40px #0008,inset 0 1px #fff3;padding:14px;margin-bottom:12px}
+.total{text-align:center;border:2px solid #f6c64e;border-radius:16px;padding:8px;margin:0 auto 4px;max-width:330px;box-shadow:0 0 18px #f4b52c33}.total small{display:block;font-weight:800;letter-spacing:1px;color:#e8efff;font-size:12px}.total strong{font-size:35px;color:var(--green);text-shadow:0 0 15px #4dff8d66}
+.wheel-area{position:relative;width:min(78vw,360px);aspect-ratio:1;margin:7px auto 10px;display:grid;place-items:center}
+.wheel{position:relative;width:100%;height:100%;border-radius:50%;border:10px solid #e9b33e;box-shadow:0 0 0 4px #764a10,0 0 25px #ffbe38aa,0 15px 25px #0009;overflow:hidden;background:repeating-conic-gradient(from -3.46deg,#17447d 0deg 6.92deg,#f6ae22 6.92deg 13.84deg);transition:transform 5.2s cubic-bezier(.08,.72,.08,1)}
+.wheel:before{content:"";position:absolute;inset:13%;border:3px dashed #ffe39a;border-radius:50%;box-shadow:0 0 10px #ffc94a}
+.wheel:after{content:"";position:absolute;inset:35%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff0ae,#e4a42c 58%,#75430b);border:6px solid #ffdc7a;box-shadow:0 4px 15px #0009}
+.hub{position:absolute;z-index:2;inset:0;display:grid;place-items:center;text-align:center;color:#261805;font-weight:1000;font-size:clamp(10px,2.7vw,15px);line-height:1.2;text-shadow:0 1px #fff8;pointer-events:none}
+.pointer{position:absolute;z-index:5;top:-3px;left:calc(50% - 17px);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:36px solid #fff0a8;filter:drop-shadow(0 3px 4px #000)}
+.lights{position:absolute;z-index:4;inset:1%;border-radius:50%;border:4px dotted #fff1a4;pointer-events:none;animation:twinkle .8s infinite alternate}@keyframes twinkle{to{filter:brightness(1.7);opacity:.7}}
+.wheel-label{position:absolute;z-index:3;top:17%;left:0;right:0;text-align:center;font-size:clamp(12px,3vw,18px);font-weight:1000;color:white;text-shadow:0 2px 4px #000}
+.result{display:none;text-align:center;margin:0 0 8px}.result.show{display:block}.result b{font-size:clamp(42px,12vw,64px);line-height:1;color:#ffcf4f;text-shadow:0 3px 0 #8e4a00,0 0 20px #ffb52e}.result span{display:block;color:#ffe29a;font-size:22px;font-weight:900}
+.action{display:flex;gap:8px;flex-wrap:wrap}.action button{flex:1;min-width:145px;border:0;border-radius:14px;padding:15px 10px;background:linear-gradient(100deg,#ffe17d,#f39a18);color:#211605;font-size:15px;font-weight:1000;box-shadow:0 5px 0 #8b4c08;cursor:pointer}.action button.secondary{background:linear-gradient(100deg,#243e6c,#14264a);color:#fff;border:1px solid #6b8fc9;box-shadow:0 5px 0 #071126}.action button:disabled{opacity:.5;cursor:not-allowed}
+.status{text-align:center;color:#d4def0;font-size:12px;min-height:18px;margin:12px 3px 2px}
+.history{padding:12px}.history-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 10px}.history-head strong{font-size:16px}.history-head small{font-size:10px;color:var(--muted);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.cell{aspect-ratio:1;border:1px solid #42669c;border-radius:8px;background:linear-gradient(145deg,#173563,#0b2045);display:grid;place-items:center;font-size:clamp(11px,3vw,15px);font-weight:850;color:#f2f6ff}.cell.latest{background:linear-gradient(145deg,#ffe77e,#ffad16);color:#17213b;border:2px solid #fff2a9;box-shadow:0 0 15px #ffc13c;transform:scale(1.08)}.cell.done:not(.latest){background:#174d53;color:#9cf3d1;border-color:#4b9e91}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.stat{background:#091a38;border:1px solid #dcae3c;border-radius:12px;padding:9px 5px;text-align:center}.stat small{display:block;color:#c5d5ef;font-size:10px}.stat b{display:block;color:#ffd45e;font-size:clamp(13px,3.8vw,18px);margin-top:3px}.stat:last-child b{color:var(--green)}
+.note{text-align:center;color:#8fa4c7;font-size:10px;line-height:1.4;margin:12px 10px 0}
+#fly{position:fixed;z-index:99;display:none;width:62px;height:62px;border-radius:50%;place-items:center;background:linear-gradient(145deg,#fff1ad,#e99a16);color:#19213a;font-weight:1000;font-size:25px;border:3px solid white;box-shadow:0 0 25px #ffc13c;pointer-events:none}
+@media(min-width:480px){.grid{grid-template-columns:repeat(13,1fr)}}
+</style>
+</head>
+<body><main>
+<header class="top"><h1>CHALLENGE 2027</h1></header>
+<section class="panel">
+<div class="total"><small>TOTALE ACCUMULATO</small><strong id="total">0 €</strong></div>
+<div class="wheel-area" id="wheelArea"><div class="pointer"></div><div class="wheel" id="wheel"><div class="wheel-label">LA TUA SFIDA</div><div class="hub">CHALLENGE<br>2027</div></div><div class="lights"></div></div>
+<div class="result" id="result"><b id="resultNumber">—</b><span id="resultEuro">— €</span></div>
+<div class="action"><button id="spin" disabled>🎡 GIRA LA RUOTA</button><button class="secondary" id="adminToggle">AREA AMMINISTRATORE</button></div>
+<div class="status" id="status">Collegamento in corso…</div>
+<div id="adminPanel" class="panel" style="display:none;margin-top:12px">
+<strong>GESTIONE AMMINISTRATORE</strong>
+<div id="loginBox" style="margin-top:10px">
+<input id="email" type="email" placeholder="Email amministratore" style="width:100%;padding:12px;margin:5px 0">
+<input id="password" type="password" placeholder="Password" style="width:100%;padding:12px;margin:5px 0">
+<button id="login" style="width:100%;padding:12px">ACCEDI</button></div>
+<div id="adminControls" style="display:none;margin-top:10px">
+<label>Numero vincente (1–52)</label><input id="winningNumber" type="number" min="1" max="52" style="width:100%;padding:12px;margin:7px 0">
+<button id="saveNumber" style="width:100%;padding:12px">SALVA NUMERO VINCENTE</button>
+<button id="logout" style="width:100%;padding:12px;margin-top:8px">ESCI</button></div></div>
+</section>
+<section class="panel history">
+<div class="history-head"><strong>Tabella dei 52 numeri</strong><small>L'ultimo estratto resta illuminato</small></div>
+<div class="grid" id="grid"></div>
+<div class="stats"><div class="stat"><small>NUMERO IMPOSTATO</small><b id="next">—</b></div><div class="stat"><small>NUMERI ESTRATTI</small><b id="count">0 / 52</b></div><div class="stat"><small>RISPARMIO</small><b id="saved">0 €</b></div></div>
+</section>
+<p class="note">Il numero è deciso dall’amministratore. La ruota lo rivela soltanto.</p>
+</main><div id="fly"></div>
+<script>
+const ORDER = [48, 12, 13, 20, 45, 34, 16, 18, 2, 9, 15, 46, 24, 49, 21, 22, 14, 38, 4, 23, 47, 19, 42, 17, 11, 35, 41, 31, 50, 52, 27, 26, 32, 40, 39, 43, 6, 1, 51, 5, 44, 36, 33, 8, 30, 10, 28, 37, 3, 25, 29, 7];
+const KEY = "challenge2027-local-v3";
+const FIRST = new Date(2027,0,3,12,0,0);
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{"drawn":[]}')}catch(e){return {drawn:[]}}}
+function save(x){localStorage.setItem(KEY,JSON.stringify(x))}
+function scheduledIndex(now=new Date()){
+ if(now<FIRST)return -1;
+ let i=Math.floor((now-FIRST)/(7*86400000));
+ if(i<0||i>51)return -1;
+ const due=new Date(2027,0,3+i*7,12,0,0);
+ return now>=due?i:-1;
+}
+function nextDate(now=new Date()){
+ for(let i=0;i<52;i++){let d=new Date(2027,0,3+i*7,12);if(d>now)return d}
+ return null;
+}
+function render(){
+ const state=load(),drawn=state.drawn||[],latest=drawn.length?drawn[drawn.length-1]:-1;
+ const total=drawn.reduce((s,i)=>s+ORDER[i],0);
+ $('total').textContent=total+' €';$('saved').textContent=total+' €';$('count').textContent=drawn.length+' / 52';
+ $('grid').innerHTML='';
+ for(let n=1;n<=52;n++){let i=ORDER.indexOf(n),c=document.createElement('div');c.className='cell'+(drawn.includes(i)?' done':'')+(i===latest?' latest':'');c.textContent=drawn.includes(i)?n:'';$('grid').appendChild(c)}
+ const due=scheduledIndex(),available=due>=0&&!drawn.includes(due),next=nextDate();
+ $('next').textContent=next?next.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' · 12:00':'COMPLETATO';
+ $('draw').disabled=!available;
+ $('draw').textContent=available?'🎰 ESTRAI IL NUMERO':(due>=0&&drawn.includes(due)?'✓ ESTRAZIONE EFFETTUATA':'ESTRAZIONE DOMENICA ORE 12:00');
+ if(due>=0&&drawn.includes(due)){showResult(ORDER[due])}
+ else if(latest>=0){showResult(ORDER[latest])}
+ else {$('result').classList.remove('show')}
+ if(!available)$('status').textContent=due>=0&&drawn.includes(due)?'Numero di questa domenica già estratto.':'La prima estrazione è domenica 3 gennaio 2027 alle 12:00.';
+ else $('status').textContent='Estrazione disponibile: premi il pulsante per far girare la ruota.';
+}
+function showResult(n){$('resultNumber').textContent=n;$('resultEuro').textContent=n+' €';$('result').classList.add('show')}
+let busy=false;
+function spin(n,commitIndex=null){
+ if(busy)return;busy=true;$('draw').disabled=true;$('preview').disabled=true;
+ const wheel=$('wheel');const turns=5*360+(360-(n/52)*360);
+ wheel.style.transition='transform 5.1s cubic-bezier(.08,.72,.08,1)';
+ wheel.style.transform=`rotate(${turns}deg)`;
+ $('status').textContent='La ruota sta girando…';
+ setTimeout(()=>{
+  const area=$('wheelArea').getBoundingClientRect(),target=document.querySelectorAll('.cell')[n-1].getBoundingClientRect(),fly=$('fly');
+  fly.textContent=n;fly.style.left=(area.left+area.width/2-31)+'px';fly.style.top=(area.top+area.height/2-31)+'px';fly.style.display='grid';
+  fly.animate([{transform:'translate(0,0) scale(1.1)',opacity:1},{transform:`translate(${target.left+target.width/2-(area.left+area.width/2)}px,${target.top+target.height/2-(area.top+area.height/2)}px) scale(.5)`,opacity:.2}],{duration:1000,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(commitIndex!==null){let s=load();s.drawn=s.drawn||[];if(!s.drawn.includes(commitIndex)){s.drawn.push(commitIndex);save(s)}}
+  setTimeout(()=>{fly.style.display='none';render();$('status').textContent=commitIndex===null?'Anteprima completata: nessun numero è stato registrato.':`Numero ${n} estratto: ${n} € da mettere da parte.`;busy=false;$('preview').disabled=false;},1000);
+ },5200);
+}
+$('draw').addEventListener('click',()=>{let i=scheduledIndex(),s=load();if(i<0||(s.drawn||[]).includes(i))return;spin(ORDER[i],i)});
+$('preview').addEventListener('click',()=>{let n=37;spin(n,null)});
+render();
+</script></body></html>
